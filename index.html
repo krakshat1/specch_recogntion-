@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Voice Writer — Speak Any Language, Write Polished English</title>
+  <link rel="stylesheet" href="static/css/style.css"/>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="logo">🎙️</div>
+  <div>
+    <h1>Voice Writer</h1>
+    <p>Speak any language → Polished English. No typing needed.</p>
+  </div>
+  <div class="header-actions">
+    <span style="font-size:12px;color:#6b7280">Works in Chrome &amp; Edge</span>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ── Control panel ───────────────────────────────────────────────────── -->
+  <section class="control-panel">
+
+    <div class="lang-wrap">
+      <label for="lang-select">🌐 Input Language</label>
+      <select id="lang-select" class="lang-select">
+        <!-- populated by JS -->
+      </select>
+    </div>
+
+    <div class="mode-wrap">
+      <label>✍️ Output Mode</label>
+      <div class="mode-group">
+        <button class="mode-btn" data-mode="raw"      title="Exact transcript — no changes">🎤 Raw</button>
+        <button class="mode-btn" data-mode="polished" title="Grammar-corrected, natural English">✨ Polished</button>
+        <button class="mode-btn" data-mode="academic" title="Research-paper quality formal prose">🎓 Academic</button>
+      </div>
+    </div>
+
+    <div class="mic-wrap">
+      <button id="stop-btn" class="stop-btn" disabled title="Stop recording (Esc)">⏹ Stop</button>
+      <button id="clear-btn" class="clear-btn" title="Clear all text">🗑 Clear</button>
+      <button id="mic-btn" class="mic-btn" aria-label="Start recording (Space)">
+        <svg viewBox="0 0 24 24"><path d="M12 1a4 4 0 0 1 4 4v7a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm7 11a1 1 0 0 1 1 1 8 8 0 0 1-16 0 1 1 0 0 1 2 0 6 6 0 0 0 12 0 1 1 0 0 1 1-1zM11 20h2v3h-2z"/></svg>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ── Status & hint ───────────────────────────────────────────────────── -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div class="status-bar" style="flex:1">
+      <div id="status-dot" class="status-dot"></div>
+      <span id="status-text">Ready — click the mic or press Space</span>
+    </div>
+    <div id="hint-bar" class="hint-bar"></div>
+  </div>
+
+  <!-- ── Mode descriptions ───────────────────────────────────────────────── -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;background:#fff;border-radius:10px;padding:12px 16px;border:1px solid #e5e7eb;font-size:13px;color:#374151">
+      <strong>🎤 Raw</strong> — Exact words transcribed. No changes. Good for quick notes.
+    </div>
+    <div style="flex:1;background:#fff;border-radius:10px;padding:12px 16px;border:1px solid #e5e7eb;font-size:13px;color:#374151">
+      <strong>✨ Polished</strong> — Grammar corrected, contractions expanded, punctuation fixed. Natural fluent English.
+    </div>
+    <div style="flex:1;background:#fff;border-radius:10px;padding:12px 16px;border:1px solid #e5e7eb;font-size:13px;color:#374151">
+      <strong>🎓 Academic</strong> — Formal vocabulary, transition phrases, research-paper style. For essays and papers.
+    </div>
+  </div>
+
+  <!-- ── Editor ──────────────────────────────────────────────────────────── -->
+  <div class="editor-grid">
+
+    <!-- Output (main) -->
+    <div class="editor-panel">
+      <div class="panel-header">
+        <span class="panel-title">📝 Output</span>
+        <div class="panel-actions">
+          <button id="copy-btn" class="action-btn">📋 Copy</button>
+          <button id="download-btn" class="action-btn">⬇️ Download .txt</button>
+        </div>
+      </div>
+      <textarea id="output-display" class="editor-textarea"
+        placeholder="Your processed text will appear here as you speak…&#10;&#10;Tip: Speak in full sentences. Pause briefly between sentences.&#10;Tip: Use Academic mode for research papers, essays, and formal reports."></textarea>
+      <div id="interim-display" class="interim-display"></div>
+      <div class="panel-footer">
+        <span id="word-count" class="word-count">0 words · 0 chars · ~0 min read</span>
+      </div>
+    </div>
+
+    <!-- Raw transcript (reference) -->
+    <div class="editor-panel">
+      <div class="panel-header">
+        <span class="panel-title">🔤 Original Transcript</span>
+        <span style="font-size:12px;color:#9ca3af">Raw speech — before processing</span>
+      </div>
+      <textarea id="raw-display" class="editor-textarea raw" readonly
+        placeholder="Raw transcript appears here…&#10;&#10;This shows exactly what was heard, in the original language, before translation or polishing."></textarea>
+      <div class="panel-footer">
+        <span style="font-size:12px;color:#9ca3af">Translation: <strong id="translation-status">none</strong></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── How to use ───────────────────────────────────────────────────────── -->
+  <div style="background:#fff;border-radius:12px;padding:20px 24px;border:1px solid #e5e7eb">
+    <h2 style="font-size:14px;font-weight:700;color:#374151;margin-bottom:12px">📖 How to use</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:13px;color:#4b5563">
+      <div>1️⃣ <strong>Select your language</strong> from the dropdown (Hindi, Spanish, Arabic, 45+ more)</div>
+      <div>2️⃣ <strong>Choose output mode</strong> — Raw, Polished, or Academic</div>
+      <div>3️⃣ <strong>Press Space or click 🎙</strong> to start. Speak naturally.</div>
+      <div>4️⃣ <strong>Pause briefly</strong> between sentences. The app processes in real-time.</div>
+      <div>5️⃣ <strong>Copy or download</strong> your finished text.</div>
+      <div>⌨️ <strong>Shortcuts:</strong> Space = toggle mic · Esc = stop · Works in Chrome &amp; Edge</div>
+    </div>
+  </div>
+
+  <!-- ── Embed section ────────────────────────────────────────────────────── -->
+  <div style="background:#1e1e2e;border-radius:12px;padding:20px 24px;color:#cdd6f4">
+    <h2 style="font-size:14px;font-weight:700;margin-bottom:12px;color:#89b4fa">🔌 Embed on any website</h2>
+    <p style="font-size:13px;color:#a6adc8;margin-bottom:14px">Add Voice Writer to any webpage with two lines of code:</p>
+    <pre style="font-size:12px;color:#a6e3a1;overflow-x:auto;line-height:1.7">&lt;script&gt;
+  window.VoiceWriterConfig = {
+    apiBase:     'https://yoursite.com',   // where you host this app
+    defaultLang: 'hi-IN',                  // pre-select Hindi
+    defaultMode: 'academic',               // start in academic mode
+    position:    'right',                  // widget position
+  };
+&lt;/script&gt;
+&lt;script src="https://yoursite.com/static/widget/voice-writer-widget.js"&gt;&lt;/script&gt;</pre>
+  </div>
+
+</main>
+
+<script src="static/js/languages.js"></script>
+<script src="static/js/translator.js"></script>
+<script src="static/js/polisher.js"></script>
+<script src="static/js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
